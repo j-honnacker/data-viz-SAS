@@ -1,0 +1,221 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock stand-in for data_stg1/rhine_wl_1996_2018 (90 consecutive days) */
+5          libname data ".";
+NOTE: Libref DATA was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_5dcabaf7ca6d47eea8c052d6c5762018
+6          data data.rhine_wl_1996_2018;
+7          	format date date11.;
+8          	do i = 0 to 89;
+9          		date = '01jan1996'd + i;
+10         		water_level = round(300 + 120*sin(i/9) + mod(i*37,40));
+11         		output;
+12         	end;
+13         	drop i;
+14         run;
+
+NOTE: The data set DATA.RHINE_WL_1996_2018 has 90 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15
+16
+17         libname data ".";
+NOTE: Libref DATA was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_5dcabaf7ca6d47eea8c052d6c5762018
+18
+19
+20
+21         /* Read and enrich data set
+22         */
+23         data rhine_wl_1996_2018;
+24
+25         	set
+26         		data.rhine_wl_1996_2018
+27         	;
+28
+29         	year    = year(date);
+30         	month   = month(date);
+31         	quarter = qtr(date);
+32
+33         run;
+
+NOTE: There were 90 observations read from the data set DATA.RHINE_WL_1996_2018.
+NOTE: The data set WORK.RHINE_WL_1996_2018 has 90 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34
+35
+36
+37         /* Set (ODS) graphics settings
+38         */
+39         ods
+40         	graphics on
+41         /
+42         	antialiasmax = 8500
+43         ;
+44
+45
+46
+47         /* LINE CHART  ---------------------------------------------------------------*/
+48
+49         %let var_x = date;
+50         %let var_y = water_level;
+51
+52
+53         proc sgplot
+54         	data = rhine_wl_1996_2018
+55         ;
+56         	series
+57         		x = &var_x.
+58         		y = &var_y.
+59         	;
+60         	format
+61         		date date11.
+62         	;
+63         	xaxis values=('1jan96'd to '1dec18'd by year);
+64         	*refline '1jan97'd / axis=x;
+65         	*refline '1jan98'd / axis=x;
+66         run;
+NOTE: ODS Graphics is ON (format=SVG).
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+67
+68
+69
+70         /* Moving averages  ----------------------------------------------------------*/
+71
+72
+73         /* (1) Calculate moving averages
+74         */
+75         proc expand
+76             data = rhine_wl_1996_2018
+77             out  = rhine_wl_1996_2018_ma
+78             method = none
+79         ;
+80             id
+81         		date
+82         	;
+83             convert
+84         		water_level = water_level_50days
+85         	/
+86         		transout = ( movave    50   /* Calculate 50 days moving average */
+87         		             trimleft  49 ) /* ...except for the fist 49 days   */
+88         	;
+89             convert
+90         		water_level = water_level_200days
+91         	/
+92         		transout = ( movave   200   /* Calculate 200 days moving average */
+93         		             trimleft 199 ) /* ...except for the first 199 days  */
+94         	;
+95
+96         run;
+NOTE: The data set WORK.RHINE_WL_1996_2018_MA has 90 observations and 7 variables.
+NOTE: PROCEDURE EXPAND used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98
+99         /* (2) Plot pre-processed data
+100        */
+101        %let var_x  = date;
+102        %let var_y1 = water_level;
+103        %let var_y2 = water_level_50days;
+104        %let var_y3 = water_level_200days;
+105
+106
+107        /* Set width and height */
+108        ods
+109        	graphics on
+110        /
+111        	width  = 28cm
+112        	height = 16cm
+113        ;
+114
+115
+116        /* Create (2a) scatter plot based on &var_y1.
+117                  (2b) blue line plot based on &var_y2.
+118                  (2c) red line plot based on &vart_y3. */
+119        proc sgplot
+120        	data = rhine_wl_1996_2018_ma
+121        ;
+122
+123        	/* (2a) */
+124        	scatter
+125        		x = &var_x.
+126        		y = &var_y1.
+127        	/
+128        		markerattrs  = ( symbol = CircleFilled
+129        		                 size   = 5pt
+130        		                 color  = lightgray
+131        		               )
+132        		transparency = .6
+133        	;
+134
+135        	/* (2b) */
+136        	series
+137        		x = &var_x.
+138        		y = &var_y2.
+139        	/
+140        		name         = "50d"
+141        		legendlabel  = "50-Day Moving Average"
+142        		lineattrs    = ( color     = blue
+143        		                 thickness = 3
+144        		               )
+145        		transparency = .4
+146        	;
+147
+148        	/* (2c) */
+149        	series
+150        		x = &var_x.
+151        		y = &var_y3.
+152        	/
+153        		name         = "200d"
+154        		legendlabel  = "200-Day Moving Average"
+155        		lineattrs    = ( color     = red
+156        		                 thickness = 3
+157        		               )
+158        		transparency = .4
+159        	;
+160
+161        	title
+162        		"Daily Water Levels of the Rhine Near Duesseldorf, Germany"
+163        	;
+164        	xaxis
+165        		label = "Date"
+166        	;
+167        	yaxis
+168        		label = "Water Level in cm"
+169        	;
+170        	keylegend
+171        		"50d"
+172        		"200d"
+173        	/
+174        		across = 1
+175        	;
+176
+177        run;
+NOTE: ODS Graphics is ON (width=28cm, height=16cm, format=SVG).
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+178
+179

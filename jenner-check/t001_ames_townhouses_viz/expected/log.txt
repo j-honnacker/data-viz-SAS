@@ -1,0 +1,216 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock stand-in for the Ames housing rows (deterministic, 60 rows) */
+5          data ames_mock;
+6          	length Bldg_Type Functional House_Style Garage_Type Kitchen_Qual $8;
+7          	do i = 1 to 60;
+8          		Bldg_Type      = ifc(mod(i,2)=0, "TwnhsE", "Twnhs");
+9          		Functional     = scan("Typ Typ Min1 Min2", mod(i,4)+1);
+10         		House_Style    = ifc(mod(i,3)=0, "2Story", "1Story");
+11         		Garage_Type    = ifc(mod(i,5)=0, "Detchd", "Attchd");
+12         		Kitchen_Qual   = scan("TA Gd Ex", mod(i,3)+1);
+13         		Bedroom_AbvGr  = 1 + mod(i,3);
+14         		Kitchen_AbvGr  = 1;
+15         		Overall_Qual   = 5 + mod(i,4);
+16         		Overall_Cond   = 5 + mod(i,3);
+17         		Bsmt_Full_Bath = mod(i,2);
+18         		Full_Bath      = 1 + mod(i,2);
+19         		Bsmt_Half_Bath = 0;
+20         		Half_Bath      = mod(i,2);
+21         		Fireplaces     = mod(i,2);
+22         		Year_Built     = 1975 + mod(i*7,35);
+23         		Year_Remod_Add = Year_Built + mod(i,5);
+24         		Yr_Sold        = 2006 + mod(i,5);
+25         		Lot_Area       = 1500 + mod(i*131,2500);
+26         		Total_Bsmt_SF  = 400 + mod(i*97,900);
+27         		SalePrice      = 90000 + Total_Bsmt_SF*60 + Overall_Qual*4000 + mod(i*1237,15000);
+28         		output;
+29         	end;
+30         	drop i;
+31         run;
+
+NOTE: The data set WORK.AMES_MOCK has 60 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+32
+33         /* stand-in for data_stg2.ames_townhouses (what dataprep_stg2_ames_townhouses.sas writes) */
+34         libname d_stg2 ".";
+NOTE: Libref D_STG2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_660f78f698914675bb8420fd5023e82a
+35         data d_stg2.ames_townhouses;
+36         	set ames_mock;
+37         	Full_Bathrooms = Bsmt_Full_Bath + Full_Bath;
+38         	Half_Bathrooms = Bsmt_Half_Bath + Half_Bath;
+39         	keep Year_Built Year_Remod_Add Yr_Sold Full_Bathrooms Half_Bathrooms Bedroom_AbvGr Kitchen_AbvGr Fireplaces
+40         	     Functional Overall_Qual Overall_Cond Kitchen_Qual House_Style Garage_Type Lot_Area Total_Bsmt_SF SalePrice;
+41         run;
+
+NOTE: There were 60 observations read from the data set WORK.AMES_MOCK.
+NOTE: The data set D_STG2.AMES_TOWNHOUSES has 60 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+42
+43         libname d_stg2 ".";
+NOTE: Libref D_STG2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_660f78f698914675bb8420fd5023e82a
+44
+45         %let vars =
+46         	/* Discrete */
+47         	Year_Built
+48         	Year_Remod_Add
+49         	Yr_Sold
+50         	Full_Bathrooms
+51         	Half_Bathrooms
+52         	Bedroom_AbvGr
+53         	Kitchen_AbvGr
+54         	Fireplaces
+55
+56         	/* Ordinal */
+57         	Functional
+58         	Overall_Qual
+59         	Overall_Cond
+60         	Kitchen_Qual
+61
+62         	/* Nominal */
+63         	House_Style
+64         	Garage_Type
+65
+66         	/* Continuous */
+67         	Lot_Area
+68         	Total_Bsmt_SF
+69         	SalePrice
+70         ;
+71
+72
+73
+74         /* Scatter Plot with Prediction Ellipse  -------------------------------------*/
+75
+76         %let var_y     = SalePrice;
+77         %let var_x     = Total_Bsmt_SF;
+78         %let var_color = Year_Built;
+79
+80
+81         proc sgplot
+82         	data = d_stg2.ames_townhouses
+83         ;
+84         	scatter
+85         		x = &var_x.
+86         		y = &var_y.
+87         	/
+88         		colorresponse = &var_color.
+89         		colormodel    = TwoColorRamp
+90
+91         		markerattrs   = ( symbol = CircleFilled
+92         		                  size   = 10
+93         		                )
+94
+95         		filledoutlinedmarkers
+96         	;
+97         	ellipse
+98         		x = &var_x.
+99         		y = &var_y.
+100        	;
+101        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+102
+103
+104
+105        /* Box Plots, grouped  -------------------------------------------------------*/
+106
+107        %let var_y     = SalePrice;
+108        %let var_x     = Yr_Sold;
+109        %let var_group = House_Style;
+110
+111        proc sgplot
+112        	data = d_stg2.ames_townhouses
+113        ;
+114           vbox
+115        		&var_y.
+116        	/
+117        		category = &var_x.
+118        		group    = &var_group.
+119        	;
+120        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.05 seconds
+      
+
+121
+122
+123
+124        /* Bar Chart, grouped  -------------------------------------------------------*/
+125
+126        %let var_y     = SalePrice;
+127        %let var_x     = Full_Bathrooms;
+128        %let var_group = Fireplaces;
+129
+130        proc sgplot
+131        	data = d_stg2.ames_townhouses
+132        ;
+133
+134        	vbar
+135        		&var_x.
+136        	/
+137        		response = &var_y.
+138        		stat     = mean
+139
+140        		group        = &var_group.
+141        		groupdisplay = cluster
+142        	;
+143        run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+144
+145
+146
+147        /* Histograms Overlay (incl. density estimates)  -----------------------------*/
+148
+149        %let var_x     = SalePrice;
+150        %let var_group = House_Style;
+151
+152        proc sgplot
+153        	data = d_stg2.ames_townhouses
+154        ;
+155
+156        	histogram
+157        		&var_x.
+158        	/
+159        		group        = &var_group.
+160        		transparency = 0.6
+161        	;
+162
+163        	density
+164        		&var_x.
+165        	/
+166        		group        = &var_group.
+167        		type         = kernel
+168        	;
+169
+170        run;
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+

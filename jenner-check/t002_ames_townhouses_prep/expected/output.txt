@@ -1,0 +1,167 @@
+                                                   The Jenner System             07:40 Thursday, December 31, 2026     1
+
+                                                   The FREQ Procedure
+
+                                       Table of Full_Bathrooms by Half_Bathrooms
+
+                                          Full_Bathrooms     Half_Bathrooms
+
+                                          Frequency|
+                                          Percent  |       0|       1|  Total
+                                          ---------+--------+--------+
+                                                 1 |     30 |      0 |     30
+                                                   |  50.00 |   0.00 |  50.00
+                                          ---------+--------+--------+
+                                                 3 |      0 |     30 |     30
+                                                   |   0.00 |  50.00 |  50.00
+                                          ---------+--------+--------+
+                                          Total          30       30       60
+                                                      50.00    50.00   100.00
+
+
+                                                   The Jenner System             07:40 Thursday, December 31, 2026     2
+
+                                                   The FREQ Procedure
+
+                                       Table of Full_Bathrooms by Half_Bathrooms
+
+                                          Full_Bathrooms     Half_Bathrooms
+
+                                          Frequency|
+                                          Percent  |       0|       1|  Total
+                                          ---------+--------+--------+
+                                                 1 |     30 |      0 |     30
+                                                   |  50.00 |   0.00 |  50.00
+                                          ---------+--------+--------+
+                                                 3 |      0 |     30 |     30
+                                                   |   0.00 |  50.00 |  50.00
+                                          ---------+--------+--------+
+                                          Total          30       30       60
+                                                      50.00    50.00   100.00
+
+
+                                                   The Jenner System             07:40 Thursday, December 31, 2026     3
+
+                                                   The FREQ Procedure
+
+                                                                   Cumulative    Cumulative
+                            Functional    Frequency     Percent     Frequency      Percent
+                            ---------------------------------------------------------------
+                            Typ                 30       50.00            30        50.00
+                            Min1                15       25.00            45        75.00
+                            Min2                15       25.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Overall_Qual    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                                      5          15       25.00            15        25.00
+                                      6          15       25.00            30        50.00
+                                      7          15       25.00            45        75.00
+                                      8          15       25.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Overall_Cond    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                                      5          20       33.33            20        33.33
+                                      6          20       33.33            40        66.67
+                                      7          20       33.33            60       100.00
+
+                                                                    Cumulative    Cumulative
+                            House_Style    Frequency     Percent     Frequency      Percent
+                            ----------------------------------------------------------------
+                            1Story               40       66.67            40        66.67
+                            2Story               20       33.33            60       100.00
+
+                                                                     Cumulative    Cumulative
+                           Bedroom_AbvGr    Frequency     Percent     Frequency      Percent
+                           ------------------------------------------------------------------
+                                       1          20       33.33            20        33.33
+                                       2          20       33.33            40        66.67
+                                       3          20       33.33            60       100.00
+
+                                                                     Cumulative    Cumulative
+                           Kitchen_AbvGr    Frequency     Percent     Frequency      Percent
+                           ------------------------------------------------------------------
+                                       1          60      100.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Kitchen_Qual    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           Ex                    20       33.33            20        33.33
+                           Gd                    20       33.33            40        66.67
+                           TA                    20       33.33            60       100.00
+
+                                                                    Cumulative    Cumulative
+                            Garage_Type    Frequency     Percent     Frequency      Percent
+                            ----------------------------------------------------------------
+                            Attchd               48       80.00            48        80.00
+                            Detchd               12       20.00            60       100.00
+
+                                                                   Cumulative    Cumulative
+                            Fireplaces    Frequency     Percent     Frequency      Percent
+                            ---------------------------------------------------------------
+                                     0          30       50.00            30        50.00
+                                     1          30       50.00            60       100.00
+
+                                                   The Jenner System             07:40 Thursday, December 31, 2026     4
+
+                                                   The FREQ Procedure
+
+                                                                   Cumulative    Cumulative
+                            Functional    Frequency     Percent     Frequency      Percent
+                            ---------------------------------------------------------------
+                            Typ                 30       50.00            30        50.00
+                            Min1                15       25.00            45        75.00
+                            Min2                15       25.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Overall_Qual    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                                      5          15       25.00            15        25.00
+                                      6          15       25.00            30        50.00
+                                      7          15       25.00            45        75.00
+                                      8          15       25.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Overall_Cond    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                                      5          20       33.33            20        33.33
+                                      6          20       33.33            40        66.67
+                                      7          20       33.33            60       100.00
+
+                                                                    Cumulative    Cumulative
+                            House_Style    Frequency     Percent     Frequency      Percent
+                            ----------------------------------------------------------------
+                            1Story               40       66.67            40        66.67
+                            2Story               20       33.33            60       100.00
+
+                                                                     Cumulative    Cumulative
+                           Bedroom_AbvGr    Frequency     Percent     Frequency      Percent
+                           ------------------------------------------------------------------
+                                       1          20       33.33            20        33.33
+                                       2          20       33.33            40        66.67
+                                       3          20       33.33            60       100.00
+
+                                                                     Cumulative    Cumulative
+                           Kitchen_AbvGr    Frequency     Percent     Frequency      Percent
+                           ------------------------------------------------------------------
+                                       1          60      100.00            60       100.00
+
+                                                                    Cumulative    Cumulative
+                           Kitchen_Qual    Frequency     Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           Ex                    20       33.33            20        33.33
+                           Gd                    20       33.33            40        66.67
+                           TA                    20       33.33            60       100.00
+
+                                                                    Cumulative    Cumulative
+                            Garage_Type    Frequency     Percent     Frequency      Percent
+                            ----------------------------------------------------------------
+                            Attchd               48       80.00            48        80.00
+                            Detchd               12       20.00            60       100.00
+
+                                                                   Cumulative    Cumulative
+                            Fireplaces    Frequency     Percent     Frequency      Percent
+                            ---------------------------------------------------------------
+                                     0          30       50.00            30        50.00
+                                     1          30       50.00            60       100.00

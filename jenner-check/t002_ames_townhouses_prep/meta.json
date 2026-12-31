@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_ames_townhouses_prep",
+  "source_file": "dataprep_stg2_ames_townhouses.sas",
+  "source_blob_sha": "0aa7ac29deb675346571766528939885e0f0be0e",
+  "source_commit": "4fe45e080d23e120d18714ab83090879fbefad1f",
+  "notes": "Townhouse filtering, PROC FREQ checks, histogram macro and PROC SQL write; mock 60-row dataset stands in for data_stg1/ames, libnames repointed to the working directory."
+}

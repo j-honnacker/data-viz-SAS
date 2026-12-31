@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_rhine_wl_viz",
+  "source_file": "dataviz_stg1_rhine_wl_ODS_basics.sas",
+  "source_blob_sha": "16cc431e02ba2c59a15bc81630454e0407d24d99",
+  "source_commit": "4fe45e080d23e120d18714ab83090879fbefad1f",
+  "notes": "Line chart plus PROC EXPAND moving averages and overlay plot, up to the ODS reset; mock 90-day water level series stands in for rhine_wl_1996_2018."
+}
