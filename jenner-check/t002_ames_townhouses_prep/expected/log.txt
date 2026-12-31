@@ -1,0 +1,401 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock stand-in for the Ames housing rows (deterministic, 60 rows) */
+5          data ames_mock;
+6          	length Bldg_Type Functional House_Style Garage_Type Kitchen_Qual $8;
+7          	do i = 1 to 60;
+8          		Bldg_Type      = ifc(mod(i,2)=0, "TwnhsE", "Twnhs");
+9          		Functional     = scan("Typ Typ Min1 Min2", mod(i,4)+1);
+10         		House_Style    = ifc(mod(i,3)=0, "2Story", "1Story");
+11         		Garage_Type    = ifc(mod(i,5)=0, "Detchd", "Attchd");
+12         		Kitchen_Qual   = scan("TA Gd Ex", mod(i,3)+1);
+13         		Bedroom_AbvGr  = 1 + mod(i,3);
+14         		Kitchen_AbvGr  = 1;
+15         		Overall_Qual   = 5 + mod(i,4);
+16         		Overall_Cond   = 5 + mod(i,3);
+17         		Bsmt_Full_Bath = mod(i,2);
+18         		Full_Bath      = 1 + mod(i,2);
+19         		Bsmt_Half_Bath = 0;
+20         		Half_Bath      = mod(i,2);
+21         		Fireplaces     = mod(i,2);
+22         		Year_Built     = 1975 + mod(i*7,35);
+23         		Year_Remod_Add = Year_Built + mod(i,5);
+24         		Yr_Sold        = 2006 + mod(i,5);
+25         		Lot_Area       = 1500 + mod(i*131,2500);
+26         		Total_Bsmt_SF  = 400 + mod(i*97,900);
+27         		SalePrice      = 90000 + Total_Bsmt_SF*60 + Overall_Qual*4000 + mod(i*1237,15000);
+28         		output;
+29         	end;
+30         	drop i;
+31         run;
+
+NOTE: The data set WORK.AMES_MOCK has 60 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+32
+33         /* stand-ins for the d_stg1 / d_stg2 libraries the script expects */
+34         libname d_stg1 ".";
+NOTE: Libref D_STG1 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d76242b0e81348e98e81244cf10ea234
+35         libname d_stg2 ".";
+NOTE: Libref D_STG2 refers to the same physical library as D_STG1.
+NOTE: Libref D_STG2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d76242b0e81348e98e81244cf10ea234
+36         data d_stg1.ames;
+37         	set ames_mock;
+38         run;
+
+NOTE: There were 60 observations read from the data set WORK.AMES_MOCK.
+NOTE: The data set D_STG1.AMES has 60 observations and 20 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         libname d_stg2 ".";
+NOTE: Libref D_STG2 refers to the same physical library as D_STG1.
+NOTE: Libref D_STG2 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_d76242b0e81348e98e81244cf10ea234
+41
+42
+43
+44         /* (1) Apply "townhouse conditions ********************************************/
+45
+46         data townhouses;
+47
+48         	set d_stg1.ames
+49         	(
+50         		where =
+51         		(
+52         			Bldg_Type in ('TwnhsE', 'Twnhs') and
+53         			Functional in ('Typ', 'Min1', 'Min2') and
+54         			Bedroom_AbvGr >= 1 and
+55         			Kitchen_AbvGr >= 1 and
+56         			Overall_Qual  >= 5 and
+57         			Overall_Cond  >= 5
+58         		)
+59         	);
+60
+61         	Full_Bathrooms = Bsmt_Full_Bath + Full_Bath;
+62         	Half_Bathrooms = Bsmt_Half_Bath + Half_Bath;
+63
+64         run;
+
+NOTE: There were 60 observations read from the data set D_STG1.AMES.
+      WHERE Bldg_Type in ('TwnhsE', 'Twnhs') and Functional in ('Typ', 'Min1', 'Min2') and (Bedroom_AbvGr>=1) and 
+      (Kitchen_AbvGr>=1) and (Overall_Qual>=5) and (Overall_Cond>=5);
+NOTE: The data set WORK.TOWNHOUSES has 60 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+65
+66
+67
+68         /* (2) Get rid off categories with too few values *****************************/
+69
+70
+71         /* (2.1) Categorical variables (1/2) -----------------------------------------*/
+72
+73
+74         /* Explore bathroom variables
+75         */
+76         proc freq
+77         	data = townhouses
+78         ;
+79         	table
+80         		Full_Bathrooms
+81         	*	Half_Bathrooms
+82         	/
+83         		nocol  /* w/o/ column percentages */
+84         		norow  /* w/o/ row percentages    */
+85         	;
+86         run;
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+87
+88
+89         /* Adjust
+90         */
+91         data townhouses;
+92
+93         	set townhouses
+94         	(
+95         		where =
+96         		(
+97         			( Full_Bathrooms between 1 and 3 ) and
+98         			( Half_Bathrooms between 0 and 1 )
+99         		)
+100        	);
+101        run;
+
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+      WHERE (Full_Bathrooms>=1 and Full_Bathrooms<=3) and (Half_Bathrooms>=0 and Half_Bathrooms<=1);
+NOTE: The data set WORK.TOWNHOUSES has 60 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+102
+103
+104        /* Check out adjusted data
+105        */
+106        proc freq
+107        	data = townhouses
+108        ;
+109        	table
+110        		Full_Bathrooms
+111        	*	Half_Bathrooms
+112        	/
+113        		nocol    /* w/o/ column percentages */
+114        		norow    /* w/o/ row percentages    */
+115        		missing  /* include missing values  */
+116        	;
+117        run;
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+118
+119
+120
+121        /* (2.2) Categorical variables (2/2) -----------------------------------------*/
+122
+123        %let categorical_vars =
+124        	Functional Overall_Qual Overall_Cond House_Style
+125        	Bedroom_AbvGr
+126        	Kitchen_AbvGr Kitchen_Qual
+127        	Garage_Type
+128        	Fireplaces
+129        ;
+130
+131
+132        /* Explore
+133        */
+134        proc freq
+135        	data  = townhouses
+136        	order = freq  /* order by frequencies */
+137        ;
+138        	table
+139        		&categorical_vars.
+140        	/
+141        		missing  /* include missing values */
+142        	;
+143        run;
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+144
+145
+146        /* Adjust
+147        */
+148        data townhouses;
+149
+150        	set townhouses
+151        	(
+152        		where =
+153        		(
+154        			( Bedroom_AbvGr between 1 and 3 ) and
+155        			Garage_Type in ('Attchd', 'Detchd') and
+156        			House_Style in ('1Story', '2Story') and
+157        			( Fireplaces between 0 and 1 )
+158        		)
+159        	) ;
+160        run;
+
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+      WHERE (Bedroom_AbvGr>=1 and Bedroom_AbvGr<=3) and Garage_Type in ('Attchd', 'Detchd') and House_Style in 
+      ('1Story', '2Story') and (Fireplaces>=0 and Fireplaces<=1);
+NOTE: The data set WORK.TOWNHOUSES has 60 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+161
+162
+163        /* Check out adjusted data
+164        */
+165        proc freq
+166        	data  = townhouses
+167        	order = freq  /* order by frequencies */
+168        ;
+169        	table
+170        		&categorical_vars.
+171        	/
+172        		missing  /* include missing values */
+173        	;
+174        run;
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175
+176
+177
+178        /* (2.3) Continuous variables ------------------------------------------------*/
+179
+180        %let continuous_vars =
+181        	Lot_Area
+182        	Total_Bsmt_SF
+183        	SalePrice
+184        ;
+185
+186
+187        /* Explore
+188        */
+189        %macro explore_continuous_vars;
+190
+191        	/* Create a histogram for each variable in &continuous_vars.
+192        	*/
+193        	%do i = 1 %to %sysfunc(countw( &continuous_vars. ));
+194
+195        		%let var = %scan( &continuous_vars., &i. );
+196
+197        		proc sgplot
+198        			data = townhouses
+199        		;
+200        			histogram
+201        				&var.
+202        			/
+203        				scale = count /* display frequencies */
+204        			;
+205        		run;
+206        	%end;
+207
+208        %mend;
+209        %explore_continuous_vars;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+210
+211
+212        /* Adjust
+213        */
+214        data townhouses;
+215        	set townhouses
+216        	(
+217        		where =
+218        		(
+219        			Total_Bsmt_SF > 0
+220        		)
+221        	);
+222        run;
+
+NOTE: There were 60 observations read from the data set WORK.TOWNHOUSES.
+      WHERE Total_Bsmt_SF>0;
+NOTE: The data set WORK.TOWNHOUSES has 60 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+223
+224
+225        /* Check out adjusted data
+226        */
+227        %explore_continuous_vars;
+NOTE: Listing image output written to ./ods_output/sgplot3.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot4.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot5.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+228
+229
+230
+231        /* (3) Write final data set to data_stg2 location *****************************/
+232        %let vars =
+233        	/* Discrete */
+234        	Year_Built
+235        ,	Year_Remod_Add
+236        ,	Yr_Sold
+237        ,	Full_Bathrooms
+238        ,	Half_Bathrooms
+239        ,	Bedroom_AbvGr
+240        ,	Kitchen_AbvGr
+241        ,	Fireplaces
+242
+243        	/* Ordinal */
+244        ,	Functional
+245        ,	Overall_Qual
+246        ,	Overall_Cond
+247        ,	Kitchen_Qual
+248
+249        	/* Nominal */
+250        ,	House_Style
+251        ,	Garage_Type
+252
+253        	/* Continuous */
+254        ,	Lot_Area
+255        ,	Total_Bsmt_SF
+256        ,	SalePrice
+257        ;
+258
+259        proc sql;
+260
+261        	create table
+262        		d_stg2.ames_townhouses
+263        	as
+264        		select
+265        			&vars.
+266        		from
+267        			townhouses
+268        	;
+269
+270        quit;
+NOTE: Table D_STG2.AMES_TOWNHOUSES created, with 60 rows and 17 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+

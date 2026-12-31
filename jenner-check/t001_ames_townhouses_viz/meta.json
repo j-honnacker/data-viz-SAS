@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_ames_townhouses_viz",
+  "source_file": "dataviz_stg2_ames_townhouses_ODS_basics.sas",
+  "source_blob_sha": "63a51f14ecfb9b2c6ba63acfdf22ac0dbdde5e74",
+  "source_commit": "4fe45e080d23e120d18714ab83090879fbefad1f",
+  "notes": "Four SGPLOT charts on townhouse data; mock 60-row dataset stands in for data_stg2/ames_townhouses, libname repointed to the working directory."
+}
